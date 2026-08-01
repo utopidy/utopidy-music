@@ -1,0 +1,14 @@
+[project]
+name = "utopidy-music"
+version = "0.1.0"
+description = "Generate playable notation from audio sources."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+utopidy-music = "utopidy_music:main"
+
+[build-system]
+requires = ["uv_build>=0.12.1,<0.13.0"]
+build-backend = "uv_build"
