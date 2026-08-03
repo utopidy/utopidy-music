@@ -2,7 +2,8 @@ import argparse
 from pathlib import Path
 from typing import Sequence
 
-from utopidy_music.notation.musicxml_writer import write_test_score
+from utopidy_music.domain import Duration, Measure, Note, Part, Score
+from utopidy_music.notation.musicxml_writer import MusicXMLWriter
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -26,10 +27,34 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def create_test_score() -> Score:
+    return Score(
+        title="Utopidy Music Test Score",
+        parts=[
+            Part(
+                instrument="Cello",
+                measures=[
+                    Measure(
+                        notes=[
+                            Note(
+                                value="C3",
+                                duration=Duration.WHOLE,
+                            ),
+                        ],
+                    ),
+                ],
+            ),
+        ],
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
 
     if args.command == "test-score":
-        write_test_score(args.output)
+        score = create_test_score()
+        writer = MusicXMLWriter()
+        writer.write(score, args.output)
+
         print(f"Wrote MusicXML score to {args.output}")
