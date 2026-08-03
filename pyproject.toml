@@ -7,7 +7,7 @@ requires-python = ">=3.12"
 dependencies = []
 
 [project.scripts]
-utopidy-music = "utopidy_music:main"
+utopidy-music = "utopidy_music.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.12.1,<0.13.0"]

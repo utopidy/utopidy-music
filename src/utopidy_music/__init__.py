@@ -1,2 +1,3 @@
-def main() -> None:
-    print("Utopidy Music")
+# def main() -> None:
+#    print("Utopidy Music")
+"""Utopidy Music."""
