@@ -37,8 +37,20 @@ def create_test_score() -> Score:
                     Measure(
                         notes=[
                             Note(
-                                value="C3",
-                                duration=Duration.WHOLE,
+                                pitch="C3",
+                                duration=Duration.QUARTER,
+                            ),
+                            Note(
+                                pitch="D3",
+                                duration=Duration.QUARTER,
+                            ),
+                            Note(
+                                pitch="E3",
+                                duration=Duration.QUARTER,
+                            ),
+                            Note(
+                                pitch="F3",
+                                duration=Duration.QUARTER,
                             ),
                         ],
                     ),

@@ -7,13 +7,11 @@ class Duration(Enum):
     HALF = 2
     QUARTER = 1
 
-
 @dataclass(frozen=True)
 class Note:
-    value: str
+    pitch: str
     duration: Duration
-
-
+    
 @dataclass
 class Measure:
     notes: list[Note] = field(default_factory=list)

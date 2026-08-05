@@ -60,7 +60,11 @@ class MusicXMLWriter:
                     self._write_measure_attributes(measure)
 
                 for note_model in measure_model.notes:
-                    self._write_note(measure, note_model.value, note_model.duration)
+                    self._write_note(
+                        measure,
+                        note_model.pitch,
+                        note_model.duration,
+                    )
 
     def _write_measure_attributes(self, measure: ET.Element) -> None:
         attributes = ET.SubElement(measure, "attributes")
@@ -83,10 +87,10 @@ class MusicXMLWriter:
     def _write_note(
         self,
         measure: ET.Element,
-        value: str,
+        pitch_value: str,
         duration: Duration,
     ) -> None:
-        step, octave = self._parse_pitch(value)
+        step, octave = self._parse_pitch(pitch_value)
 
         note = ET.SubElement(measure, "note")
         pitch = ET.SubElement(note, "pitch")
