@@ -1,6 +1,6 @@
 import pytest
 
-from utopidy_music.domain import Duration, Measure, Note, Part, Score
+from utopidy_music.domain import Duration, Measure, Note, Part, Rest, Score
 
 
 def test_score_contains_cello_measure_with_four_notes() -> None:
@@ -17,7 +17,7 @@ def test_score_contains_cello_measure_with_four_notes() -> None:
             Part(
                 instrument="Cello",
                 measures=[
-                    Measure(notes=notes),
+                    Measure(events=notes),
                 ],
             ),
         ],
@@ -27,15 +27,15 @@ def test_score_contains_cello_measure_with_four_notes() -> None:
     assert len(score.parts) == 1
     assert score.parts[0].instrument == "Cello"
     assert len(score.parts[0].measures) == 1
-    assert score.parts[0].measures[0].notes == notes
+    assert score.parts[0].measures[0].events == notes
 
 
-def test_measure_calculates_total_beats() -> None:
+def test_measure_calculates_total_beats_for_notes_and_rests() -> None:
     measure = Measure(
-        notes=[
+        events=[
             Note("C3", Duration.QUARTER),
-            Note("D3", Duration.HALF),
-            Note("E3", Duration.QUARTER),
+            Rest(Duration.QUARTER),
+            Note("G3", Duration.HALF),
         ],
     )
 
@@ -50,7 +50,7 @@ def test_score_rejects_measure_with_five_beats() -> None:
                 instrument="Cello",
                 measures=[
                     Measure(
-                        notes=[
+                        events=[
                             Note("C3", Duration.WHOLE),
                             Note("D3", Duration.QUARTER),
                         ],

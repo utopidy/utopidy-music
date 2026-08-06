@@ -1,8 +1,8 @@
 import argparse
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
-from utopidy_music.domain import Duration, Measure, Note, Part, Score
+from utopidy_music.domain import Duration, Measure, Note, Part, Rest, Score
 from utopidy_music.notation.musicxml_writer import MusicXMLWriter
 
 
@@ -35,22 +35,17 @@ def create_test_score() -> Score:
                 instrument="Cello",
                 measures=[
                     Measure(
-                        notes=[
+                        events=[
                             Note(
                                 pitch="C3",
                                 duration=Duration.QUARTER,
                             ),
-                            Note(
-                                pitch="D3",
+                            Rest(
                                 duration=Duration.QUARTER,
                             ),
                             Note(
-                                pitch="E3",
-                                duration=Duration.QUARTER,
-                            ),
-                            Note(
-                                pitch="F3",
-                                duration=Duration.QUARTER,
+                                pitch="G3",
+                                duration=Duration.HALF,
                             ),
                         ],
                     ),

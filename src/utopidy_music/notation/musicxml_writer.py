@@ -1,7 +1,7 @@
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from utopidy_music.domain import Duration, Score
+from utopidy_music.domain import Duration, Note, Rest, Score
 
 
 class MusicXMLWriter:
@@ -61,19 +61,23 @@ class MusicXMLWriter:
                 if measure_number == 1:
                     self._write_measure_attributes(measure)
 
-                for note_model in measure_model.notes:
-                    self._write_note(
-                        measure,
-                        note_model.pitch,
-                        note_model.duration,
-                    )
+                for event_model in measure_model.events:
+                    if isinstance(event_model, Note):
+                        self._write_note(
+                            measure,
+                            event_model.pitch,
+                            event_model.duration,
+                        )
+                    elif isinstance(event_model, Rest):
+                        self._write_rest(
+                            measure,
+                            event_model.duration,
+                        )
 
     def _write_measure_attributes(self, measure: ET.Element) -> None:
         attributes = ET.SubElement(measure, "attributes")
 
-        ET.SubElement(attributes, "divisions").text = str(
-            self.DIVISIONS_PER_QUARTER
-        )
+        ET.SubElement(attributes, "divisions").text = str(self.DIVISIONS_PER_QUARTER)
 
         key = ET.SubElement(attributes, "key")
         ET.SubElement(key, "fifths").text = "0"
@@ -99,6 +103,17 @@ class MusicXMLWriter:
 
         ET.SubElement(pitch, "step").text = step
         ET.SubElement(pitch, "octave").text = str(octave)
+        ET.SubElement(note, "duration").text = str(duration.value)
+        ET.SubElement(note, "type").text = duration.name.lower()
+
+    def _write_rest(
+        self,
+        measure: ET.Element,
+        duration: Duration,
+    ) -> None:
+        note = ET.SubElement(measure, "note")
+
+        ET.SubElement(note, "rest")
         ET.SubElement(note, "duration").text = str(duration.value)
         ET.SubElement(note, "type").text = duration.name.lower()
 

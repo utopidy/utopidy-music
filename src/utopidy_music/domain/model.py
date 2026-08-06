@@ -7,23 +7,35 @@ class Duration(Enum):
     HALF = 2
     QUARTER = 1
 
+
 @dataclass(frozen=True)
 class Note:
     pitch: str
     duration: Duration
-    
+
+
+@dataclass(frozen=True)
+class Rest:
+    duration: Duration
+
+
+MusicalEvent = Note | Rest
+
+
 @dataclass
 class Measure:
-    notes: list[Note] = field(default_factory=list)
+    events: list[MusicalEvent] = field(default_factory=list)
 
     @property
     def total_beats(self) -> int:
-        return sum(note.duration.value for note in self.notes)
+        return sum(event.duration.value for event in self.events)
+
 
 @dataclass
 class Part:
     instrument: str
     measures: list[Measure] = field(default_factory=list)
+
 
 @dataclass
 class Score:
