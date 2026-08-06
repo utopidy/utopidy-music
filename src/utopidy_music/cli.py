@@ -2,7 +2,7 @@ import argparse
 from collections.abc import Sequence
 from pathlib import Path
 
-from utopidy_music.domain import Duration, Measure, Note, Part, Rest, Score
+from utopidy_music.examples import create_test_score
 from utopidy_music.notation.musicxml_writer import MusicXMLWriter
 
 
@@ -25,34 +25,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     return parser
-
-
-def create_test_score() -> Score:
-    return Score(
-        title="Utopidy Music Test Score",
-        parts=[
-            Part(
-                instrument="Cello",
-                measures=[
-                    Measure(
-                        events=[
-                            Note(
-                                pitch="C3",
-                                duration=Duration.QUARTER,
-                            ),
-                            Rest(
-                                duration=Duration.QUARTER,
-                            ),
-                            Note(
-                                pitch="G3",
-                                duration=Duration.HALF,
-                            ),
-                        ],
-                    ),
-                ],
-            ),
-        ],
-    )
 
 
 def main(argv: Sequence[str] | None = None) -> None:
