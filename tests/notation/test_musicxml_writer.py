@@ -1,5 +1,7 @@
 from xml.etree import ElementTree as ET
 
+import pytest
+
 from utopidy_music.domain import Duration, Measure, Note, Part, Rest, Score
 from utopidy_music.notation.musicxml_writer import MusicXMLWriter
 
@@ -63,3 +65,45 @@ def test_writer_creates_minimal_cello_score(tmp_path) -> None:
     assert events[2].findtext("./pitch/octave") == "3"
     assert events[2].findtext("./duration") == "2"
     assert events[2].findtext("./type") == "half"
+
+
+def test_writer_rejects_invalid_pitch_step(tmp_path) -> None:
+    score = Score(
+        title="Invalid Pitch",
+        parts=[
+            Part(
+                instrument="Cello",
+                measures=[
+                    Measure(
+                        events=[
+                            Note("H3", Duration.WHOLE),
+                        ],
+                    ),
+                ],
+            ),
+        ],
+    )
+
+    with pytest.raises(ValueError, match="Unsupported pitch step"):
+        MusicXMLWriter().write(score, tmp_path / "invalid.musicxml")
+
+
+def test_writer_rejects_invalid_pitch_octave(tmp_path) -> None:
+    score = Score(
+        title="Invalid Octave",
+        parts=[
+            Part(
+                instrument="Cello",
+                measures=[
+                    Measure(
+                        events=[
+                            Note("CX", Duration.WHOLE),
+                        ],
+                    ),
+                ],
+            ),
+        ],
+    )
+
+    with pytest.raises(ValueError, match="Unsupported pitch octave"):
+        MusicXMLWriter().write(score, tmp_path / "invalid.musicxml")
