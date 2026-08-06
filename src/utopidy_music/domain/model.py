@@ -19,12 +19,12 @@ class Rest:
     duration: Duration
 
 
-MusicalEvent = Note | Rest
+ScoreEvent = Note | Rest
 
 
 @dataclass
 class Measure:
-    events: list[MusicalEvent] = field(default_factory=list)
+    events: list[ScoreEvent] = field(default_factory=list)
 
     @property
     def total_beats(self) -> int:
