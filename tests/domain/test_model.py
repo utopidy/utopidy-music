@@ -1,3 +1,5 @@
+import pytest
+
 from utopidy_music.domain import Duration, Measure, Note, Part, Score
 
 
@@ -26,3 +28,40 @@ def test_score_contains_cello_measure_with_four_notes() -> None:
     assert score.parts[0].instrument == "Cello"
     assert len(score.parts[0].measures) == 1
     assert score.parts[0].measures[0].notes == notes
+
+
+def test_measure_calculates_total_beats() -> None:
+    measure = Measure(
+        notes=[
+            Note("C3", Duration.QUARTER),
+            Note("D3", Duration.HALF),
+            Note("E3", Duration.QUARTER),
+        ],
+    )
+
+    assert measure.total_beats == 4
+
+
+def test_score_rejects_measure_with_five_beats() -> None:
+    score = Score(
+        title="Invalid Score",
+        parts=[
+            Part(
+                instrument="Cello",
+                measures=[
+                    Measure(
+                        notes=[
+                            Note("C3", Duration.WHOLE),
+                            Note("D3", Duration.QUARTER),
+                        ],
+                    ),
+                ],
+            ),
+        ],
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="Part 1, measure 1 contains 5 beats; expected 4",
+    ):
+        score.validate()

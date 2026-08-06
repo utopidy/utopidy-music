@@ -10,6 +10,8 @@ class MusicXMLWriter:
     DIVISIONS_PER_QUARTER = 1
 
     def write(self, score: Score, output_path: Path) -> None:
+        score.validate()
+
         root = ET.Element("score-partwise", version="4.0")
 
         self._write_title(root, score)
