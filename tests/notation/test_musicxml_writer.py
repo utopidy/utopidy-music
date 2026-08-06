@@ -1,136 +1,65 @@
-from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from utopidy_music.domain import Duration, Note, Rest, Score
+from utopidy_music.domain import Duration, Measure, Note, Part, Rest, Score
+from utopidy_music.notation.musicxml_writer import MusicXMLWriter
 
 
-class MusicXMLWriter:
-    """Translate the Utopidy Music domain model into MusicXML."""
+def test_writer_creates_minimal_cello_score(tmp_path) -> None:
+    score = Score(
+        title="Writer Test",
+        parts=[
+            Part(
+                instrument="Cello",
+                measures=[
+                    Measure(
+                        events=[
+                            Note("C3", Duration.QUARTER),
+                            Rest(Duration.QUARTER),
+                            Note("G3", Duration.HALF),
+                        ],
+                    ),
+                ],
+            ),
+        ],
+    )
 
-    DIVISIONS_PER_QUARTER = 1
+    output_path = tmp_path / "writer-test.musicxml"
 
-    def write(self, score: Score, output_path: Path) -> None:
-        score.validate()
+    MusicXMLWriter().write(score, output_path)
 
-        root = ET.Element("score-partwise", version="4.0")
+    assert output_path.exists()
 
-        self._write_title(root, score)
-        self._write_part_list(root, score)
-        self._write_parts(root, score)
+    root = ET.parse(output_path).getroot()
 
-        tree = ET.ElementTree(root)
-        ET.indent(tree, space="  ")
+    assert root.tag == "score-partwise"
+    assert root.attrib["version"] == "4.0"
+    assert root.findtext("./work/work-title") == "Writer Test"
+    assert root.findtext("./part-list/score-part/part-name") == "Cello"
 
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        tree.write(
-            output_path,
-            encoding="utf-8",
-            xml_declaration=True,
-        )
+    measure = root.find("./part/measure")
 
-    def _write_title(self, root: ET.Element, score: Score) -> None:
-        work = ET.SubElement(root, "work")
-        ET.SubElement(work, "work-title").text = score.title
+    assert measure is not None
+    assert measure.attrib["number"] == "1"
+    assert measure.findtext("./attributes/divisions") == "1"
+    assert measure.findtext("./attributes/time/beats") == "4"
+    assert measure.findtext("./attributes/time/beat-type") == "4"
+    assert measure.findtext("./attributes/clef/sign") == "F"
+    assert measure.findtext("./attributes/clef/line") == "4"
 
-    def _write_part_list(self, root: ET.Element, score: Score) -> None:
-        part_list = ET.SubElement(root, "part-list")
+    events = measure.findall("./note")
 
-        for part_number, part in enumerate(score.parts, start=1):
-            part_id = f"P{part_number}"
-            score_part = ET.SubElement(
-                part_list,
-                "score-part",
-                id=part_id,
-            )
-            ET.SubElement(score_part, "part-name").text = part.instrument
+    assert len(events) == 3
 
-    def _write_parts(self, root: ET.Element, score: Score) -> None:
-        for part_number, part_model in enumerate(score.parts, start=1):
-            part = ET.SubElement(root, "part", id=f"P{part_number}")
+    assert events[0].findtext("./pitch/step") == "C"
+    assert events[0].findtext("./pitch/octave") == "3"
+    assert events[0].findtext("./duration") == "1"
+    assert events[0].findtext("./type") == "quarter"
 
-            for measure_number, measure_model in enumerate(
-                part_model.measures,
-                start=1,
-            ):
-                measure = ET.SubElement(
-                    part,
-                    "measure",
-                    number=str(measure_number),
-                )
+    assert events[1].find("./rest") is not None
+    assert events[1].findtext("./duration") == "1"
+    assert events[1].findtext("./type") == "quarter"
 
-                if measure_number == 1:
-                    self._write_measure_attributes(measure)
-
-                for event_model in measure_model.events:
-                    if isinstance(event_model, Note):
-                        self._write_note(
-                            measure,
-                            event_model.pitch,
-                            event_model.duration,
-                        )
-                    elif isinstance(event_model, Rest):
-                        self._write_rest(
-                            measure,
-                            event_model.duration,
-                        )
-
-    def _write_measure_attributes(self, measure: ET.Element) -> None:
-        attributes = ET.SubElement(measure, "attributes")
-
-        ET.SubElement(attributes, "divisions").text = str(self.DIVISIONS_PER_QUARTER)
-
-        key = ET.SubElement(attributes, "key")
-        ET.SubElement(key, "fifths").text = "0"
-
-        time = ET.SubElement(attributes, "time")
-        ET.SubElement(time, "beats").text = "4"
-        ET.SubElement(time, "beat-type").text = "4"
-
-        clef = ET.SubElement(attributes, "clef")
-        ET.SubElement(clef, "sign").text = "F"
-        ET.SubElement(clef, "line").text = "4"
-
-    def _write_note(
-        self,
-        measure: ET.Element,
-        pitch_value: str,
-        duration: Duration,
-    ) -> None:
-        step, octave = self._parse_pitch(pitch_value)
-
-        note = ET.SubElement(measure, "note")
-        pitch = ET.SubElement(note, "pitch")
-
-        ET.SubElement(pitch, "step").text = step
-        ET.SubElement(pitch, "octave").text = str(octave)
-        ET.SubElement(note, "duration").text = str(duration.value)
-        ET.SubElement(note, "type").text = duration.name.lower()
-
-    def _write_rest(
-        self,
-        measure: ET.Element,
-        duration: Duration,
-    ) -> None:
-        note = ET.SubElement(measure, "note")
-
-        ET.SubElement(note, "rest")
-        ET.SubElement(note, "duration").text = str(duration.value)
-        ET.SubElement(note, "type").text = duration.name.lower()
-
-    def _parse_pitch(self, value: str) -> tuple[str, int]:
-        if len(value) != 2:
-            raise ValueError(
-                f"Unsupported pitch value {value!r}; expected a value such as 'C3'."
-            )
-
-        step = value[0].upper()
-
-        if step not in {"A", "B", "C", "D", "E", "F", "G"}:
-            raise ValueError(f"Unsupported pitch step: {step!r}")
-
-        try:
-            octave = int(value[1])
-        except ValueError as error:
-            raise ValueError(f"Unsupported pitch octave in {value!r}") from error
-
-        return step, octave
+    assert events[2].findtext("./pitch/step") == "G"
+    assert events[2].findtext("./pitch/octave") == "3"
+    assert events[2].findtext("./duration") == "2"
+    assert events[2].findtext("./type") == "half"

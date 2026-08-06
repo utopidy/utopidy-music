@@ -17,3 +17,7 @@ wheels/
 
 # Generated content
 output/
+
+# Testing and Formatting
+.pytest_cache/
+.ruff_cache/
