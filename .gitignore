@@ -21,3 +21,11 @@ output/
 # Testing and Formatting
 .pytest_cache/
 .ruff_cache/
+
+# Spike data
+spikes/input/*
+spikes/output/*
+
+# Keep the directories
+!spikes/input/.gitkeep
+!spikes/output/.gitkeep
